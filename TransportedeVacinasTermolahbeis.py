@@ -21,21 +21,39 @@ for origem, destino, peso in arestas:
 
 def dijkstra(grafo, inicio):
     distancias = {no: float('inf') for no in grafo}
+    predecessores = {no: None for no in grafo}
     distancias[inicio] = 0
     fila = [(0, inicio)]
+    fechados = set()
+    passo = 0
+
+    print(f"\n{'Passo':<6} | {'Fechado':<7} | {'Fila/Abertos':<24} | {'Vetor d[v]':<45} | {'Vetor pi[v]'}")
+    print("-" * 125)
+    abertos = sorted([(d, v) for d, v in set(fila) if v not in fechados and d == distancias[v]])
+    print(f"{passo:<6} | {'-':<7} | {str(abertos):<24} | {str(distancias):<45} | {predecessores}")
 
     while fila:
         distancia_atual, noh_atual = heapq.heappop(fila)
-        if distancia_atual > distancias[noh_atual]:
+        if distancia_atual > distancias[noh_atual] or noh_atual in fechados:
             continue
+
+        fechados.add(noh_atual)
+        passo += 1
+
         for vizinho, peso in grafo[noh_atual].items():
             distancia = distancia_atual + peso
             if distancia < distancias[vizinho]:
                 distancias[vizinho] = distancia
+                predecessores[vizinho] = noh_atual
                 heapq.heappush(fila, (distancia, vizinho))
-    return distancias
 
-resultado = dijkstra(grafo, 'CD')
+        abertos = sorted([(d, v) for d, v in set(fila) if v not in fechados and d == distancias[v]])
+        print(f"{passo:<6} | {noh_atual:<7} | {str(abertos):<24} | {str(distancias):<45} | {predecessores}")
+    
+    print("-" * 125 + "\n")    
+    return distancias, predecessores
+
+resultado, predecessores = dijkstra(grafo, 'CD')
 print("Caminhos mais curtos partindo do CD:", resultado)
 print("Menor caminho até o HR:", resultado['HR'])
 
@@ -56,6 +74,3 @@ labels = nx.get_edge_attributes(G, 'weight')
 nx.draw_networkx_edge_labels(G, pos, edge_labels=labels, label_pos = 0.3)
 pyp.savefig("grafoo.png")
 pyp.show()
-
-
-
