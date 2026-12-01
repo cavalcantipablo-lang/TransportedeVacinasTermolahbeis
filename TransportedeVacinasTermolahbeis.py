@@ -45,15 +45,16 @@ for origem, destino, peso in arestas:
 
 pos = {
     'CD': (0, 0),
-    'P1': (1, 1), 'P2': (1, -1),
-    'P3': (2, 0),
-    'P4': (3, 1), 'P5': (3, -1),
+    'P1': (1, 1.3), 'P2': (1, -1.3),
+    'P3': (2, 0.7),
+    'P4': (3, 1.3), 'P5': (3, -1.3),
     'HR': (4, 0),
 }
 
 nx.draw(G, pos, with_labels=True, node_size=1500, node_color="lightblue", arrowsize=20)
 labels = nx.get_edge_attributes(G, 'weight')
-nx.draw_networkx_edge_labels(G, pos, edge_labels=labels)
+nx.draw_networkx_edge_labels(G, pos, edge_labels=labels, label_pos = 0.3)
+pyp.savefig("grafoo.png")
 pyp.show()
 
 
