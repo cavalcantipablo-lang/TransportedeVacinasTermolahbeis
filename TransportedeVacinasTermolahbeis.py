@@ -1,23 +1,20 @@
 import heapq
-import re
+import networkx as nx
+import matplotlib.pyplot as pyp
 
-while True:
-    cpf = input("Digite o seu CPF (111.222.333-44): ").strip()
-    if re.fullmatch(r"\d{3}\.\d{3}\.\d{3}-\d{2}", cpf):
-        break
-    print("CPF inválido! Tente novamente usando 111.222.333-44.")
-print("CPF registrado:", cpf)
-x, y = int(cpf[-2]), int(cpf[-1])
+x, y = 6, 4
 
 vertices = [
     'CD', 'P1', 'P2', 'P3', 'P4', 'P5', 'HR'
 ]
+
 arestas = [
     #CD
     ('CD', 'P1', x+2), ('CD', 'P2', y+4),
     #Polos intermediários
     ('P1', 'P2', 2), ('P1', 'P3', x+y), ('P2', 'P3', 3), ('P2', 'P4', y+5), ('P3', 'P4', 4), ('P3', 'P5', x+3), ('P4', 'HR', 6), ('P5', 'HR', y+1)
 ]
+
 grafo = {v: {} for v in vertices}
 for origem, destino, peso in arestas:
     grafo[origem][destino] = peso
@@ -41,3 +38,23 @@ def dijkstra(grafo, inicio):
 resultado = dijkstra(grafo, 'CD')
 print("Caminhos mais curtos partindo do CD:", resultado)
 print("Menor caminho até o HR:", resultado['HR'])
+
+G = nx.DiGraph()
+for origem, destino, peso in arestas:
+    G.add_edge(origem, destino, weight=peso)
+
+pos = {
+    'CD': (0, 0),
+    'P1': (1, 1), 'P2': (1, -1),
+    'P3': (2, 0),
+    'P4': (3, 1), 'P5': (3, -1),
+    'HR': (4, 0),
+}
+
+nx.draw(G, pos, with_labels=True, node_size=1500, node_color="lightblue", arrowsize=20)
+labels = nx.get_edge_attributes(G, 'weight')
+nx.draw_networkx_edge_labels(G, pos, edge_labels=labels)
+pyp.show()
+
+
+
