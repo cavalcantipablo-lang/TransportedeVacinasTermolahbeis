@@ -53,9 +53,21 @@ def dijkstra(grafo, inicio):
     print("-" * 125 + "\n")    
     return distancias, predecessores
 
+def reconstruir_caminho(predecessores, inicio, destino):
+    caminho = []
+    atual = destino
+    while atual is not None:
+        caminho.append(atual)
+        atual = predecessores[atual]
+    caminho.reverse()
+    return caminho if caminho[0] == inicio else []
+
 resultado, predecessores = dijkstra(grafo, 'CD')
-print("Caminhos mais curtos partindo do CD:", resultado)
-print("Menor caminho até o HR:", resultado['HR'])
+caminho_minimo = reconstruir_caminho(predecessores, 'CD', 'HR')
+
+print("Caminhos mais curtos partindo de CD:", resultado)
+print("Caminho mínimo encontrado:", " -> ".join(caminho_minimo))
+print("Menor caminho até HR:", resultado['HR'])
 
 G = nx.DiGraph()
 for origem, destino, peso in arestas:
