@@ -98,3 +98,5 @@ pyp.show()
 # Não. * No Passo 4, Dijkstra fecha P3 com custo 11 (e assume que nada será menor) e usa esse 11 para calcular P4 = 15, P5 = 20 e HR = 21.
 # * No Passo 5, ao processar P4 (15) e passar pelo túnel P4 -> P3 (-8), ele descobre um caminho menor para P3: 15-8=7.
 # * Como P3 já está fechado, o algoritmo descarta o 7 e não recalcula seus vizinhos. Resultado: o grafo termina inconsistente, preso nos custos errados (P5 = 20 quando deveria ser 16, e HR = 21 quando deveria ser 17).
+# O Algoritmo de Bellman-Ford, pois ele suporta pesos negativos, já que não fecha vértices precocemente nem é guloso; e detecta ciclos negativos ao verificar se alguma distância continua diminuindo. Assim, o 
+# algoritmo identifica o problema e diz que não há caminho mínimo finito.
