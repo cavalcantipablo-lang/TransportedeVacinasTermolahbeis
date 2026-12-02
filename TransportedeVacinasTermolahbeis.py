@@ -7,7 +7,6 @@ x, y = 6, 4
 vertices = [
     'CD', 'P1', 'P2', 'P3', 'P4', 'P5', 'HR'
 ]
-
 arestas = [
     #CD
     ('CD', 'P1', x+2), ('CD', 'P2', y+4),
@@ -36,7 +35,7 @@ def dijkstra(grafo, inicio):
         distancia_atual, noh_atual = heapq.heappop(fila)
         if distancia_atual > distancias[noh_atual] or noh_atual in fechados:
             continue
-
+        
         fechados.add(noh_atual)
         passo += 1
 
@@ -65,9 +64,9 @@ def reconstruir_caminho(predecessores, inicio, destino):
 resultado, predecessores = dijkstra(grafo, 'CD')
 caminho_minimo = reconstruir_caminho(predecessores, 'CD', 'HR')
 
-print("Caminhos mais curtos partindo de CD:", resultado)
+print("Caminhos mais curtos partindo do CD:", resultado)
 print("Caminho mínimo encontrado:", " -> ".join(caminho_minimo))
-print("Menor caminho até HR:", resultado['HR'])
+print("Menor caminho até o HR:", resultado['HR'])
 
 G = nx.DiGraph()
 for origem, destino, peso in arestas:
@@ -86,3 +85,16 @@ labels = nx.get_edge_attributes(G, 'weight')
 nx.draw_networkx_edge_labels(G, pos, edge_labels=labels, label_pos = 0.3)
 pyp.savefig("grafoo.png")
 pyp.show()
+
+# CENÁRIO A
+# 'P2' -> 'P3' é invalidado diretamente e, em cascata, 'P4' e 'P5', por serem de uma subárvore descendente de 'P3'. Além disso, 'HR', por depender de 'P4', também será 
+# invalidado. As únicas entradas intactas serão 'CD', 'P1' e 'P2', pois são alcançadas antes da conexão 'P2' -> 'P3' ser avaliada.
+# - Para P3 (via P1): 8 + 10 = 18;
+# - para P4 (via P2): 8 + 9 = 17;
+# - para P5 (apenas via P3): 18 + 9 = 27;
+# - para HR: via P4 (17 + 6 = 23) ou via P5 (27 + 5 = 32).
+# Portanto, o novo melhor caminho será (CD -> P2 -> P4 -> HR), de custo 23.
+# CENÁRIO B
+# Não. * No Passo 4, Dijkstra fecha P3 com custo 11 (e assume que nada será menor) e usa esse 11 para calcular P4 = 15, P5 = 20 e HR = 21.
+# * No Passo 5, ao processar P4 (15) e passar pelo túnel P4 -> P3 (-8), ele descobre um caminho menor para P3: 15-8=7.
+# * Como P3 já está fechado, o algoritmo descarta o 7 e não recalcula seus vizinhos. Resultado: o grafo termina inconsistente, preso nos custos errados (P5 = 20 quando deveria ser 16, e HR = 21 quando deveria ser 17).
